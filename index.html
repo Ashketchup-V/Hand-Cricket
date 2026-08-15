@@ -271,17 +271,24 @@ function play(number) {
 
         if (number === computerNumber) {
 
-            target = playerScore;
-
             document.getElementById("status").innerText +=
                 " ❌ OUT!";
 
-            setTimeout(startSecondInnings, 1000);
+            setTimeout(endGame, 1000);
 
         } else {
 
             playerScore += number;
             updateScore();
+
+            // Second innings chase
+            if (innings === 2 && playerScore > target) {
+
+                document.getElementById("status").innerText =
+                    "🏆 YOU CROSSED THE TARGET!";
+
+                setTimeout(endGame, 700);
+            }
         }
 
     } else {
@@ -301,11 +308,18 @@ function play(number) {
 
             computerScore += computerNumber;
             updateScore();
+
+            // Second innings chase
+            if (innings === 2 && computerScore > target) {
+
+                document.getElementById("status").innerText =
+                    "🤖 COMPUTER CROSSED THE TARGET!";
+
+                setTimeout(endGame, 700);
+            }
         }
     }
 }
-
-function updateScore() {
 
     document.getElementById("playerScore").innerText =
         playerScore;
@@ -364,15 +378,10 @@ function endGame() {
 
     }
 
-    document.getElementById("finalResult").innerText =
+    document.getElementById("finalResult").innerHTML =
         result +
         "<br>" +
         playerScore +
         " - " +
         computerScore;
 }
-
-</script>
-
-</body>
-</html>
