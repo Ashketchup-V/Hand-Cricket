@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hand Cricket</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101820;
+    color: white;
+    text-align: center;
+}
+
+.game {
+    max-width: 500px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 25px 15px;
+}
+
+h1 {
+    font-size: 34px;
+}
+
+.subtitle {
+    color: #aaa;
+}
+
+.scoreboard {
+    display: flex;
+    justify-content: space-around;
+    background: #1d2a35;
+    border-radius: 15px;
+    padding: 15px;
+    margin: 20px 0;
+}
+
+.score {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.status {
+    font-size: 19px;
+    margin: 20px 0;
+    min-height: 50px;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.number {
+    border: none;
+    border-radius: 12px;
+    padding: 18px 5px;
+    font-size: 20px;
+    font-weight: bold;
+    background: #2563eb;
+    color: white;
+}
+
+.number:active {
+    transform: scale(0.92);
+}
+
+.action {
+    border: none;
+    border-radius: 12px;
+    padding: 15px 25px;
+    margin: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    background: #16a34a;
+    color: white;
+}
+
+.hidden {
+    display: none;
+}
+
+.result {
+    font-size: 30px;
+    font-weight: bold;
+    margin: 25px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>🏏 Hand Cricket</h1>
+<p class="subtitle">1–10 • You vs Computer</p>
+
+<!-- TOSS -->
+
+<div id="tossScreen">
+
+    <h2>🪙 Toss</h2>
+    <p>Choose Heads or Tails</p>
+
+    <button class="action" onclick="toss('Heads')">
+        Heads
+    </button>
+
+    <button class="action" onclick="toss('Tails')">
+        Tails
+    </button>
+
+</div>
+
+<!-- TOSS RESULT -->
+
+<div id="choiceScreen" class="hidden">
+
+    <h2 id="tossResult"></h2>
+
+    <p>Choose your decision:</p>
+
+    <button class="action" onclick="startGame('bat')">
+        🏏 Bat
+    </button>
+
+    <button class="action" onclick="startGame('bowl')">
+        🎯 Bowl
+    </button>
+
+</div>
+
+<!-- GAME -->
+
+<div id="gameScreen" class="hidden">
+
+    <div class="scoreboard">
+
+        <div>
+            <div>You</div>
+            <div class="score" id="playerScore">0</div>
+        </div>
+
+        <div>
+            <div>Computer</div>
+            <div class="score" id="computerScore">0</div>
+        </div>
+
+    </div>
+
+    <div class="status" id="status">
+        Choose a number!
+    </div>
+
+    <div class="buttons">
+
+        <button class="number" onclick="play(1)">1</button>
+        <button class="number" onclick="play(2)">2</button>
+        <button class="number" onclick="play(3)">3</button>
+        <button class="number" onclick="play(4)">4</button>
+        <button class="number" onclick="play(5)">5</button>
+
+        <button class="number" onclick="play(6)">6</button>
+        <button class="number" onclick="play(7)">7</button>
+        <button class="number" onclick="play(8)">8</button>
+        <button class="number" onclick="play(9)">9</button>
+        <button class="number" onclick="play(10)">10</button>
+
+    </div>
+
+</div>
+
+<!-- RESULT -->
+
+<div id="resultScreen" class="hidden">
+
+    <div class="result" id="finalResult"></div>
+
+    <button class="action" onclick="location.reload()">
+        🔄 Play Again
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+let playerScore = 0;
+let computerScore = 0;
+
+let playerBatting = false;
+let innings = 1;
+
+let target = 0;
+
+
+/* =========================
+   TOSS
+========================= */
+
+function toss(choice) {
+
+    let computerChoice =
+        Math.random() < 0.5 ? "Heads" : "Tails";
+
+    let playerWonToss =
+        choice === computerChoice;
+
+    document.getElementById("tossScreen")
+        .classList.add("hidden");
+
+    document.getElementById("choiceScreen")
+        .classList.remove("hidden");
+
+
+    if (playerWonToss) {
+
+        document.getElementById("tossResult").innerText =
+            "🎉 You won the toss!";
+
+    } else {
+
+        let computerDecision =
+            Math.random() < 0.5 ? "bat" : "bowl";
+
+        playerBatting =
+            computerDecision === "bowl";
+
+        document.getElementById("tossResult").innerText =
+            "🤖 Computer won the toss and chose to " +
+            computerDecision;
+
+    }
+}
+
+
+/* =========================
+   START GAME
+========================= */
+
+function startGame(decision) {
+
+    playerBatting =
+        decision === "bat";
+
+    document.getElementById("choiceScreen")
+        .classList.add("hidden");
+
+    document.getElementById("gameScreen")
+        .classList.remove("hidden");
+
+    updateStatus();
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+function updateStatus() {
+
+    if (playerBatting) {
+
+        document.getElementById("status").innerText =
+            "🏏 You are batting — choose 1 to 10";
+
+    } else {
+
+        document.getElementById("status").innerText =
+            "🎯 You are bowling — choose 1 to 10";
+
+    }
+}
+
+
+/* =========================
+   MAIN GAME
+========================= */
+
+function play(number) {
+
+    let computerNumber =
+        Math.floor(Math.random() * 10) + 1;
+
+
+    /* PLAYER IS BATTING */
+
+    if (playerBatting) {
+
+        document.getElementById("status").innerText =
+            "You: " + number +
+            " | Computer: " + computerNumber;
+
+
+        /* PLAYER OUT */
+
+        if (number === computerNumber) {
+
+            document.getElementById("status").innerText +=
+                " ❌ OUT!";
+
+            if (innings === 1) {
+
+                setTimeout(startSecondInnings, 1000);
+
+            } else {
+
+                setTimeout(endGame, 1000);
+
+            }
+
+            return;
+        }
+
+
+        /* ADD PLAYER RUNS */
+
+        playerScore += number;
+
+        updateScore();
+
+
+        /* PLAYER CROSSED TARGET */
+
+        if (innings === 2 &&
+            playerScore > target) {
+
+            document.getElementById("status").innerText =
+                "🏆 YOU CROSSED THE TARGET!";
+
+            setTimeout(endGame, 700);
+
+            return;
+        }
+
+    }
+
+
+    /* PLAYER IS BOWLING */
+
+    else {
+
+        document.getElementById("status").innerText =
+            "You: " + number +
+            " | Computer: " + computerNumber;
+
+
+        /* COMPUTER OUT */
+
+        if (number === computerNumber) {
+
+            document.getElementById("status").innerText +=
+                " ❌ COMPUTER OUT!";
+
+            if (innings === 1) {
+
+                setTimeout(startSecondInnings, 1000);
+
+            } else {
+
+                setTimeout(endGame, 1000);
+
+            }
+
+            return;
+        }
+
+
+        /* COMPUTER SCORES */
+
+        computerScore += computerNumber;
+
+        updateScore();
+
+
+        /* COMPUTER CROSSED TARGET */
+
+        if (innings === 2 &&
+            computerScore > target) {
+
+            document.getElementById("status").innerText =
+                "🤖 COMPUTER CROSSED THE TARGET!";
+
+            setTimeout(endGame, 700);
+
+            return;
+        }
+
+    }
+
+}
+
+
+/* =========================
+   SCOREBOARD
+========================= */
+
+function updateScore() {
+
+    document.getElementById("playerScore").innerText =
+        playerScore;
+
+    document.getElementById("computerScore").innerText =
+        computerScore;
+}
+
+
+/* =========================
+   SECOND INNINGS
+========================= */
+
+function startSecondInnings() {
+
+    innings = 2;
+
+    target =
+        Math.max(playerScore, computerScore);
+
+
+    /* Change batting side */
+
+    playerBatting =
+        !playerBatting;
+
+
+    document.getElementById("status").innerText =
+        "🔥 SECOND INNINGS! Target: " +
+        (target + 1);
+
+
+    updateScore();
+}
+
+
+/* =========================
+   END GAME
+========================= */
+
+function endGame() {
+
+    document.getElementById("gameScreen")
+        .classList.add("hidden");
+
+    document.getElementById("resultScreen")
+        .classList.remove("hidden");
+
+
+    let result;
+
+
+    if (playerScore > computerScore) {
+
+        result = "🏆 YOU WIN!";
+
+    }
+
+    else if (computerScore > playerScore) {
+
+        result = "🤖 COMPUTER WINS!";
+
+    }
+
+    else {
+
+        result = "🤝 DRAW!";
+
+    }
+
+
+    document.getElementById("finalResult").innerHTML =
+        result +
+        "<br><br>" +
+        playerScore +
+        " - " +
+        computerScore;
+}
+
+</script>
+
+</body>
+</html>
